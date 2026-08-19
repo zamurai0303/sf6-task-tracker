@@ -243,6 +243,68 @@ h1 {
   background: var(--none);
 }
 
+/* ---- Pre-swipe review screen ---- */
+
+.review-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-task-list li {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card-bg);
+  font-size: 15px;
+}
+
+.round-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.round-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.round-picker-game-label {
+  flex-shrink: 0;
+  width: 56px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.round-picker-chips {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+
+.round-chip {
+  flex: 1;
+  padding: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card-bg);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.round-chip.selected {
+  border-color: var(--home-color);
+  background: var(--home-color);
+  color: #fff;
+}
+
 /* ---- Start swipe button ---- */
 
 .start-swipe-btn {

@@ -18,9 +18,18 @@ import { NoteEditScreen } from './components/NoteEditScreen';
 import { BottomNav } from './components/BottomNav';
 import { CharacterSelectScreen } from './components/CharacterSelectScreen';
 import { CharacterStatsScreen } from './components/CharacterStatsScreen';
+import { PreSwipeScreen } from './components/PreSwipeScreen';
 import './styles.css';
 
-type Screen = 'input' | 'home' | 'swipe' | 'notes' | 'noteEdit' | 'charSelect' | 'charStats';
+type Screen =
+  | 'input'
+  | 'home'
+  | 'swipe'
+  | 'notes'
+  | 'noteEdit'
+  | 'charSelect'
+  | 'charStats'
+  | 'preSwipe';
 type SwipeHistoryEntry =
   | { kind: 'daily'; taskId: string; result: ResultType }
   | { kind: 'character'; characterName: string; itemId: string; result: ResultType };
@@ -46,6 +55,7 @@ function App() {
   const [activeNoteKey, setActiveNoteKey] = useState<string | null>(null);
   const [statsCharacter, setStatsCharacter] = useState<string | null>(null);
   const [characterModeOn, setCharacterModeOn] = useState(() => loadCharacterMode());
+  const [preSwipeCharacter, setPreSwipeCharacter] = useState<string | null>(null);
 
   function handleTasksSubmit(tasks: Task[]) {
     const next = buildRecord(today, tasks, record);
@@ -255,7 +265,8 @@ function App() {
     if (characterModeOn) {
       setScreen('charSelect');
     } else {
-      startSwipe(0);
+      setPreSwipeCharacter(null);
+      setScreen('preSwipe');
     }
   }
 
@@ -311,9 +322,31 @@ function App() {
           )}
           onSelectCharacter={(name) => {
             if (countCharacterChecked(name) === 0) return;
-            startCharSwipe(name, 0);
+            setPreSwipeCharacter(name);
+            setScreen('preSwipe');
           }}
-          onSkip={() => startSwipe(0)}
+          onSkip={() => {
+            setPreSwipeCharacter(null);
+            setScreen('preSwipe');
+          }}
+        />
+        <BottomNav active="home" onSelect={setScreen} onRecord={handleStartRecord} />
+      </div>
+    );
+  }
+
+  if (screen === 'preSwipe') {
+    return (
+      <div className="app">
+        <PreSwipeScreen
+          commonTasks={record.tasks}
+          characterName={preSwipeCharacter ?? undefined}
+          characterTasks={
+            preSwipeCharacter
+              ? (notes.characterItems[preSwipeCharacter] ?? []).filter((i) => i.checked)
+              : undefined
+          }
+          onStart={() => (preSwipeCharacter ? startCharSwipe(preSwipeCharacter, 0) : startSwipe(0))}
         />
         <BottomNav active="home" onSelect={setScreen} onRecord={handleStartRecord} />
       </div>

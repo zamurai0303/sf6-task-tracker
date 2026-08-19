@@ -1,4 +1,4 @@
-import { CHARACTER_NAMES } from '../storage';
+import { CharacterSearchGrid } from './CharacterSearchGrid';
 
 interface Props {
   commonCount: number;
@@ -23,22 +23,7 @@ export function NotesMenuScreen({
       </button>
 
       <h2>キャラクター別</h2>
-      <div className="notes-char-grid">
-        {CHARACTER_NAMES.map((name) => {
-          const count = characterCounts[name] ?? 0;
-          return (
-            <button
-              type="button"
-              key={name}
-              className="notes-char-btn"
-              onClick={() => onSelectCharacter(name)}
-            >
-              {name}
-              {count > 0 && <span className="notes-count-badge">{count}</span>}
-            </button>
-          );
-        })}
-      </div>
+      <CharacterSearchGrid counts={characterCounts} onSelect={onSelectCharacter} />
     </div>
   );
 }

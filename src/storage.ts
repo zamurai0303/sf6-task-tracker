@@ -1,11 +1,8 @@
 import type { DailyRecord, NotesData } from './types';
-import { CHARACTER_NAMES } from './characterData';
 
 const STORAGE_PREFIX = 'sf6-task-tracker:';
 const NOTES_KEY = 'sf6-task-tracker:notes';
 const CHARACTER_MODE_KEY = 'sf6-task-tracker:characterMode';
-
-export { CHARACTER_NAMES };
 
 export function getTodayDate(): string {
   const now = new Date();

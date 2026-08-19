@@ -1,7 +1,7 @@
 import type { DailyRecord } from '../types';
 import { TaskCard } from './TaskCard';
 import { ToggleSwitch } from './ToggleSwitch';
-import { CHARACTER_NAMES } from '../storage';
+import { CharacterSearchGrid } from './CharacterSearchGrid';
 
 interface Props {
   record: DailyRecord;
@@ -44,18 +44,7 @@ export function TaskList({
       )}
 
       <h2 className="section-heading">キャラクター別</h2>
-      <div className="notes-char-grid">
-        {CHARACTER_NAMES.map((name) => (
-          <button
-            type="button"
-            key={name}
-            className="notes-char-btn"
-            onClick={() => onSelectCharacterStats(name)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <CharacterSearchGrid onSelect={onSelectCharacterStats} />
     </div>
   );
 }
