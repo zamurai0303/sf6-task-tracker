@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import type { NoteItem, Task } from '../types';
+import { ROUND_LABELS } from '../roundLabels';
 
 interface Props {
   commonTasks: Task[];
   characterName?: string;
   characterTasks?: NoteItem[];
-  onStart: () => void;
+  onStart: (selectedRounds: string[]) => void;
 }
 
 const GAMES = [1, 2, 3];
@@ -80,7 +81,11 @@ export function PreSwipeScreen({ commonTasks, characterName, characterTasks, onS
         ))}
       </div>
 
-      <button type="button" className="start-swipe-btn" onClick={onStart}>
+      <button
+        type="button"
+        className="start-swipe-btn"
+        onClick={() => onStart(ROUND_LABELS.filter((label) => selectedRounds.has(label)))}
+      >
         スワイプを開始する
       </button>
     </div>

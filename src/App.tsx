@@ -19,6 +19,7 @@ import { BottomNav } from './components/BottomNav';
 import { CharacterSelectScreen } from './components/CharacterSelectScreen';
 import { CharacterStatsScreen } from './components/CharacterStatsScreen';
 import { PreSwipeScreen } from './components/PreSwipeScreen';
+import { RoundRecapScreen } from './components/RoundRecapScreen';
 import './styles.css';
 
 type Screen =
@@ -29,7 +30,8 @@ type Screen =
   | 'noteEdit'
   | 'charSelect'
   | 'charStats'
-  | 'preSwipe';
+  | 'preSwipe'
+  | 'roundRecap';
 type SwipeHistoryEntry =
   | { kind: 'daily'; taskId: string; result: ResultType }
   | { kind: 'character'; characterName: string; itemId: string; result: ResultType };
@@ -56,6 +58,7 @@ function App() {
   const [statsCharacter, setStatsCharacter] = useState<string | null>(null);
   const [characterModeOn, setCharacterModeOn] = useState(() => loadCharacterMode());
   const [preSwipeCharacter, setPreSwipeCharacter] = useState<string | null>(null);
+  const [reviewedRounds, setReviewedRounds] = useState<string[]>([]);
 
   function handleTasksSubmit(tasks: Task[]) {
     const next = buildRecord(today, tasks, record);
@@ -307,7 +310,7 @@ function App() {
         canUndo={swipeHistory.length > 0}
         onRecord={handleRecord}
         onUndo={handleUndo}
-        onFinish={() => setScreen('home')}
+        onFinish={() => setScreen(reviewedRounds.length > 0 ? 'roundRecap' : 'home')}
         onCancel={() => setScreen('home')}
       />
     );
@@ -346,8 +349,24 @@ function App() {
               ? (notes.characterItems[preSwipeCharacter] ?? []).filter((i) => i.checked)
               : undefined
           }
-          onStart={() => (preSwipeCharacter ? startCharSwipe(preSwipeCharacter, 0) : startSwipe(0))}
+          onStart={(rounds) => {
+            setReviewedRounds(rounds);
+            if (preSwipeCharacter) {
+              startCharSwipe(preSwipeCharacter, 0);
+            } else {
+              startSwipe(0);
+            }
+          }}
         />
+        <BottomNav active="home" onSelect={setScreen} onRecord={handleStartRecord} />
+      </div>
+    );
+  }
+
+  if (screen === 'roundRecap') {
+    return (
+      <div className="app">
+        <RoundRecapScreen rounds={reviewedRounds} onDone={() => setScreen('home')} />
         <BottomNav active="home" onSelect={setScreen} onRecord={handleStartRecord} />
       </div>
     );

@@ -305,6 +305,17 @@ h1 {
   color: #fff;
 }
 
+.round-recap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.round-recap-chips .round-chip {
+  flex: none;
+  padding: 10px 16px;
+}
+
 /* ---- Start swipe button ---- */
 
 .start-swipe-btn {
