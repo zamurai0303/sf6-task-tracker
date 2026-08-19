@@ -54,7 +54,7 @@ export function PreSwipeScreen({ commonTasks, characterName, characterTasks, onS
         </ul>
       )}
 
-      <h2 className="section-heading">振り返るラウンドを選択（任意・複数選択可）</h2>
+      <h2 className="section-heading">振り返るラウンドを選択</h2>
       <div className="round-picker">
         {GAMES.map((game) => (
           <div className="round-picker-row" key={game}>
