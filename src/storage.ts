@@ -3,6 +3,9 @@ import type { DailyRecord, NotesData } from './types';
 const STORAGE_PREFIX = 'sf6-task-tracker:';
 const NOTES_KEY = 'sf6-task-tracker:notes';
 const CHARACTER_MODE_KEY = 'sf6-task-tracker:characterMode';
+const THEME_KEY = 'sf6-task-tracker:theme';
+
+export type Theme = 'light' | 'dark';
 
 export function getTodayDate(): string {
   const now = new Date();
@@ -66,4 +69,12 @@ export function loadCharacterMode(): boolean {
 
 export function saveCharacterMode(on: boolean): void {
   localStorage.setItem(CHARACTER_MODE_KEY, String(on));
+}
+
+export function loadTheme(): Theme {
+  return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+}
+
+export function saveTheme(theme: Theme): void {
+  localStorage.setItem(THEME_KEY, theme);
 }

@@ -10,32 +10,35 @@
   --fail-bg: #fdecea;
   --none: #757575;
   --none-bg: #ececec;
-  --accent: #3a3a3c;
+  --accent: #ff6a00;
+  --accent-text: #201005;
+  --accent-shadow: rgba(255, 106, 0, 0.35);
   --home-color: #2f6fed;
   --home-bg: #e8f0fe;
   --notes-color: #a34fd1;
   --notes-bg: #f3e8fb;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e0e10;
-    --card-bg: #1c1c1e;
-    --text: #f2f2f2;
-    --text-muted: #9a9a9e;
-    --border: #333336;
-    --success: #6fcf78;
-    --success-bg: #16321a;
-    --fail: #ef5350;
-    --fail-bg: #3a1a19;
-    --none: #a0a0a5;
-    --none-bg: #2a2a2c;
-    --accent: #e5e5e7;
-    --home-color: #6fa8ff;
-    --home-bg: #16233d;
-    --notes-color: #d9a6f5;
-    --notes-bg: #2f1f3d;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e0e10;
+  --card-bg: #1c1c1e;
+  --text: #f2f2f2;
+  --text-muted: #9a9a9e;
+  --border: #333336;
+  --success: #6fcf78;
+  --success-bg: #16321a;
+  --fail: #ef5350;
+  --fail-bg: #3a1a19;
+  --none: #a0a0a5;
+  --none-bg: #2a2a2c;
+  --accent: #ff7e33;
+  --accent-text: #201005;
+  --accent-shadow: rgba(255, 126, 51, 0.45);
+  --home-color: #6fa8ff;
+  --home-bg: #16233d;
+  --notes-color: #d9a6f5;
+  --notes-bg: #2f1f3d;
 }
 
 .app {
@@ -138,13 +141,14 @@ h1 {
 
 .submit-btn {
   margin-top: 12px;
-  padding: 14px;
-  border-radius: 10px;
+  padding: 15px;
+  border-radius: 12px;
   border: none;
   background: var(--accent);
-  color: var(--bg);
-  font-size: 16px;
-  font-weight: 600;
+  color: var(--accent-text);
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px var(--accent-shadow);
 }
 
 .submit-btn:disabled {
@@ -163,6 +167,44 @@ h1 {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+}
+
+.task-list-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text-muted);
+}
+
+.today-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.today-stat-number {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.today-stat-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .edit-link {
@@ -320,13 +362,14 @@ h1 {
 
 .start-swipe-btn {
   margin-top: 4px;
-  padding: 14px;
-  border-radius: 10px;
+  padding: 15px;
+  border-radius: 12px;
   border: none;
   background: var(--accent);
-  color: var(--bg);
-  font-size: 16px;
-  font-weight: 600;
+  color: var(--accent-text);
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px var(--accent-shadow);
 }
 
 .resume-btn {
@@ -432,26 +475,24 @@ h1 {
   background: #ffe8f0;
 }
 
-@media (prefers-color-scheme: dark) {
-  .swipe-card.tint-0 {
-    background: #16283d;
-  }
+:root[data-theme='dark'] .swipe-card.tint-0 {
+  background: #16283d;
+}
 
-  .swipe-card.tint-1 {
-    background: #241a35;
-  }
+:root[data-theme='dark'] .swipe-card.tint-1 {
+  background: #241a35;
+}
 
-  .swipe-card.tint-2 {
-    background: #3a2914;
-  }
+:root[data-theme='dark'] .swipe-card.tint-2 {
+  background: #3a2914;
+}
 
-  .swipe-card.tint-3 {
-    background: #17301e;
-  }
+:root[data-theme='dark'] .swipe-card.tint-3 {
+  background: #17301e;
+}
 
-  .swipe-card.tint-4 {
-    background: #3a1c2a;
-  }
+:root[data-theme='dark'] .swipe-card.tint-4 {
+  background: #3a1c2a;
 }
 
 .swipe-card.lean-success {
@@ -522,11 +563,15 @@ h1 {
 
 .bottom-nav-btn {
   flex: 1;
-  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 14px 12px;
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -550,14 +595,19 @@ h1 {
 
 .bottom-nav-record-btn {
   flex: 1.2;
-  margin: 8px;
-  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -14px 8px 8px;
+  padding: 14px;
   border: none;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--accent);
-  color: var(--bg);
-  font-size: 14px;
+  color: var(--accent-text);
+  font-size: 15px;
   font-weight: 700;
+  box-shadow: 0 8px 20px var(--accent-shadow);
 }
 
 /* ---- Notes menu screen ---- */

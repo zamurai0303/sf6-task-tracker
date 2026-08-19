@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { DailyRecord, NoteItem, NotesData, ResultType, Task } from './types';
 import {
   getTodayDate,
   loadCharacterMode,
   loadDailyRecord,
   loadNotes,
+  loadTheme,
   saveCharacterMode,
   saveDailyRecord,
   saveNotes,
+  saveTheme,
 } from './storage';
 import { MAX_TASKS } from './constants';
 import { TaskInputForm } from './components/TaskInputForm';
@@ -59,6 +61,19 @@ function App() {
   const [characterModeOn, setCharacterModeOn] = useState(() => loadCharacterMode());
   const [preSwipeCharacter, setPreSwipeCharacter] = useState<string | null>(null);
   const [reviewedRounds, setReviewedRounds] = useState<string[]>([]);
+  const [theme, setTheme] = useState(() => loadTheme());
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  function handleToggleTheme() {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      saveTheme(next);
+      return next;
+    });
+  }
 
   function handleTasksSubmit(tasks: Task[]) {
     const next = buildRecord(today, tasks, record);
@@ -462,6 +477,8 @@ function App() {
           setStatsCharacter(name);
           setScreen('charStats');
         }}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
       <BottomNav active="home" onSelect={setScreen} onRecord={handleStartRecord} />
     </div>
