@@ -516,6 +516,17 @@ h1 {
   font-weight: 700;
 }
 
+.char-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card-bg);
+  color: var(--text);
+}
+
 .notes-char-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

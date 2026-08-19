@@ -313,6 +313,7 @@ function App() {
             if (countCharacterChecked(name) === 0) return;
             startCharSwipe(name, 0);
           }}
+          onSkip={() => startSwipe(0)}
         />
         <BottomNav active="home" onSelect={setScreen} onRecord={handleStartRecord} />
       </div>

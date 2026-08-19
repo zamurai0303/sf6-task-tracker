@@ -1,42 +1,11 @@
 import type { DailyRecord, NotesData } from './types';
+import { CHARACTER_NAMES } from './characterData';
 
 const STORAGE_PREFIX = 'sf6-task-tracker:';
 const NOTES_KEY = 'sf6-task-tracker:notes';
 const CHARACTER_MODE_KEY = 'sf6-task-tracker:characterMode';
 
-export const CHARACTER_NAMES = [
-  'リュウ',
-  'ルーク',
-  'ジェイミー',
-  '春麗',
-  'ガイル',
-  'キンバリー',
-  'ジュリ',
-  'ケン',
-  'ブランカ',
-  'ダルシム',
-  'エドモンド・ホンダ',
-  'ディージェイ',
-  'マノン',
-  'マリーザ',
-  'JP',
-  'ザンギエフ',
-  'リリー',
-  'キャミィ',
-  'ラシード',
-  'AKI',
-  'エド',
-  '豪鬼',
-  'ベガ',
-  'テリー',
-  '舞',
-  'エレナ',
-  'サガット',
-  'ヴァイパー',
-  'アレックス',
-  'イングリッド',
-  'ヤスミン',
-];
+export { CHARACTER_NAMES };
 
 export function getTodayDate(): string {
   const now = new Date();
