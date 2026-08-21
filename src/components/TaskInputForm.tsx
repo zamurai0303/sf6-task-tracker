@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { NoteItem, Task } from '../types';
-import { MAX_TASKS } from '../constants';
+import { COMMON_TASK_SUGGESTIONS, MAX_TASKS } from '../constants';
 
 interface Props {
   initialTasks: Task[];
@@ -45,6 +45,10 @@ export function TaskInputForm({ initialTasks, commonTasks, onSubmit, onCancel }:
   }
 
   const canSubmit = rows.some((row) => row.text.trim().length > 0);
+  const suggestions = COMMON_TASK_SUGGESTIONS.filter(
+    (s) =>
+      !rows.some((row) => row.text.trim() === s) && !commonTasks.some((c) => c.text.trim() === s)
+  );
 
   return (
     <form className="task-input-form" onSubmit={handleSubmit}>
@@ -76,6 +80,25 @@ export function TaskInputForm({ initialTasks, commonTasks, onSubmit, onCancel }:
                 </button>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {suggestions.length > 0 && (
+        <div className="suggestion-list">
+          <p className="hint">課題例(タップで追加)</p>
+          <div className="suggestion-chips">
+            {suggestions.map((text) => (
+              <button
+                type="button"
+                key={text}
+                className="suggestion-chip"
+                disabled={rows.length >= MAX_TASKS}
+                onClick={() => addFromCommon(text)}
+              >
+                {text}
+              </button>
+            ))}
           </div>
         </div>
       )}

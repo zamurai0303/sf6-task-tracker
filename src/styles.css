@@ -802,3 +802,7 @@ h1 {
   color: var(--notes-color);
   font-size: 13px;
 }
+
+.suggestion-chip:disabled {
+  opacity: 0.4;
+}

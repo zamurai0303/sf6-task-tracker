@@ -6,7 +6,6 @@ interface Props {
   characterTasks?: NoteItem[];
   selectedRounds: Set<string>;
   onToggleRound: (label: string) => void;
-  onStart: () => void;
 }
 
 const GAMES = [1, 2, 3];
@@ -18,7 +17,6 @@ export function PreSwipeScreen({
   characterTasks,
   selectedRounds,
   onToggleRound,
-  onStart,
 }: Props) {
   return (
     <div className="task-list">
@@ -73,10 +71,6 @@ export function PreSwipeScreen({
           </div>
         ))}
       </div>
-
-      <button type="button" className="start-swipe-btn" onClick={onStart}>
-        スワイプを開始する
-      </button>
     </div>
   );
 }

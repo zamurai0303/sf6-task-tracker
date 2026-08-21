@@ -392,7 +392,6 @@ function App() {
           }
           selectedRounds={selectedRounds}
           onToggleRound={toggleRound}
-          onStart={handleStartSwipeFromPreSwipe}
         />
         <BottomNav
           active="home"
