@@ -392,13 +392,9 @@ function App() {
           }
           selectedRounds={selectedRounds}
           onToggleRound={toggleRound}
+          onStart={handleStartSwipeFromPreSwipe}
         />
-        <BottomNav
-          active="home"
-          onSelect={setScreen}
-          onRecord={handleStartSwipeFromPreSwipe}
-          recordLabel="スワイプを開始する"
-        />
+        <BottomNav active="home" onSelect={setScreen} />
       </div>
     );
   }

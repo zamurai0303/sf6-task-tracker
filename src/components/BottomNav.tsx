@@ -1,8 +1,7 @@
 interface Props {
   active: 'home' | 'notes';
   onSelect: (screen: 'home' | 'notes') => void;
-  onRecord: () => void;
-  recordLabel?: string;
+  onRecord?: () => void;
 }
 
 function HomeIcon() {
@@ -31,7 +30,7 @@ function RecordIcon() {
   );
 }
 
-export function BottomNav({ active, onSelect, onRecord, recordLabel = '記録する' }: Props) {
+export function BottomNav({ active, onSelect, onRecord }: Props) {
   return (
     <nav className="bottom-nav">
       <button
@@ -42,10 +41,12 @@ export function BottomNav({ active, onSelect, onRecord, recordLabel = '記録す
         <HomeIcon />
         ホーム
       </button>
-      <button type="button" className="bottom-nav-record-btn" onClick={onRecord}>
-        <RecordIcon />
-        {recordLabel}
-      </button>
+      {onRecord && (
+        <button type="button" className="bottom-nav-record-btn" onClick={onRecord}>
+          <RecordIcon />
+          記録する
+        </button>
+      )}
       <button
         type="button"
         className={`bottom-nav-btn nav-notes ${active === 'notes' ? 'active' : ''}`}
