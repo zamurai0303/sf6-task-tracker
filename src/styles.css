@@ -778,3 +778,27 @@ h1 {
 .common-chip.added {
   opacity: 0.4;
 }
+
+/* ---- Suggested common tasks (note edit screen) ---- */
+
+.suggestion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.suggestion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.suggestion-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px dashed var(--notes-color);
+  background: var(--notes-bg);
+  color: var(--notes-color);
+  font-size: 13px;
+}

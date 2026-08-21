@@ -11,7 +11,8 @@ import {
   saveNotes,
   saveTheme,
 } from './storage';
-import { MAX_TASKS } from './constants';
+import { COMMON_TASK_SUGGESTIONS, MAX_TASKS } from './constants';
+import { ROUND_LABELS } from './roundLabels';
 import { TaskInputForm } from './components/TaskInputForm';
 import { TaskList } from './components/TaskList';
 import { SwipeScreen } from './components/SwipeScreen';
@@ -61,7 +62,29 @@ function App() {
   const [characterModeOn, setCharacterModeOn] = useState(() => loadCharacterMode());
   const [preSwipeCharacter, setPreSwipeCharacter] = useState<string | null>(null);
   const [reviewedRounds, setReviewedRounds] = useState<string[]>([]);
+  const [selectedRounds, setSelectedRounds] = useState<Set<string>>(new Set());
   const [theme, setTheme] = useState(() => loadTheme());
+
+  function toggleRound(label: string) {
+    setSelectedRounds((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) {
+        next.delete(label);
+      } else {
+        next.add(label);
+      }
+      return next;
+    });
+  }
+
+  function handleStartSwipeFromPreSwipe() {
+    setReviewedRounds(ROUND_LABELS.filter((label) => selectedRounds.has(label)));
+    if (preSwipeCharacter) {
+      startCharSwipe(preSwipeCharacter, 0);
+    } else {
+      startSwipe(0);
+    }
+  }
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -284,6 +307,7 @@ function App() {
       setScreen('charSelect');
     } else {
       setPreSwipeCharacter(null);
+      setSelectedRounds(new Set());
       setScreen('preSwipe');
     }
   }
@@ -341,10 +365,12 @@ function App() {
           onSelectCharacter={(name) => {
             if (countCharacterChecked(name) === 0) return;
             setPreSwipeCharacter(name);
+            setSelectedRounds(new Set());
             setScreen('preSwipe');
           }}
           onSkip={() => {
             setPreSwipeCharacter(null);
+            setSelectedRounds(new Set());
             setScreen('preSwipe');
           }}
         />
@@ -364,16 +390,16 @@ function App() {
               ? (notes.characterItems[preSwipeCharacter] ?? []).filter((i) => i.checked)
               : undefined
           }
-          onStart={(rounds) => {
-            setReviewedRounds(rounds);
-            if (preSwipeCharacter) {
-              startCharSwipe(preSwipeCharacter, 0);
-            } else {
-              startSwipe(0);
-            }
-          }}
+          selectedRounds={selectedRounds}
+          onToggleRound={toggleRound}
+          onStart={handleStartSwipeFromPreSwipe}
         />
-        <BottomNav active="home" onSelect={setScreen} onRecord={handleStartRecord} />
+        <BottomNav
+          active="home"
+          onSelect={setScreen}
+          onRecord={handleStartSwipeFromPreSwipe}
+          recordLabel="スワイプを開始する"
+        />
       </div>
     );
   }
@@ -410,6 +436,7 @@ function App() {
           items={getNoteItems(activeNoteKey)}
           onChange={(items) => setNoteItems(activeNoteKey, items)}
           onBack={() => setScreen('notes')}
+          suggestions={isCommon ? COMMON_TASK_SUGGESTIONS : undefined}
           checkHint={
             isCommon
               ? '✓ を押すと今日の課題に追加/削除できます'

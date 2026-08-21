@@ -1,32 +1,25 @@
-import { useState } from 'react';
 import type { NoteItem, Task } from '../types';
-import { ROUND_LABELS } from '../roundLabels';
 
 interface Props {
   commonTasks: Task[];
   characterName?: string;
   characterTasks?: NoteItem[];
-  onStart: (selectedRounds: string[]) => void;
+  selectedRounds: Set<string>;
+  onToggleRound: (label: string) => void;
+  onStart: () => void;
 }
 
 const GAMES = [1, 2, 3];
 const ROUNDS = [1, 2, 3];
 
-export function PreSwipeScreen({ commonTasks, characterName, characterTasks, onStart }: Props) {
-  const [selectedRounds, setSelectedRounds] = useState<Set<string>>(new Set());
-
-  function toggleRound(label: string) {
-    setSelectedRounds((prev) => {
-      const next = new Set(prev);
-      if (next.has(label)) {
-        next.delete(label);
-      } else {
-        next.add(label);
-      }
-      return next;
-    });
-  }
-
+export function PreSwipeScreen({
+  commonTasks,
+  characterName,
+  characterTasks,
+  selectedRounds,
+  onToggleRound,
+  onStart,
+}: Props) {
   return (
     <div className="task-list">
       <header className="task-list-header">
@@ -70,7 +63,7 @@ export function PreSwipeScreen({ commonTasks, characterName, characterTasks, onS
                     key={label}
                     className={`round-chip${selected ? ' selected' : ''}`}
                     aria-pressed={selected}
-                    onClick={() => toggleRound(label)}
+                    onClick={() => onToggleRound(label)}
                   >
                     {label}
                   </button>
@@ -81,11 +74,7 @@ export function PreSwipeScreen({ commonTasks, characterName, characterTasks, onS
         ))}
       </div>
 
-      <button
-        type="button"
-        className="start-swipe-btn"
-        onClick={() => onStart(ROUND_LABELS.filter((label) => selectedRounds.has(label)))}
-      >
+      <button type="button" className="start-swipe-btn" onClick={onStart}>
         スワイプを開始する
       </button>
     </div>

@@ -13,6 +13,7 @@ interface Props {
   onBack: () => void;
   checkable?: Checkable;
   checkHint?: string;
+  suggestions?: string[];
 }
 
 function createId(): string {
@@ -26,6 +27,7 @@ export function NoteEditScreen({
   onBack,
   checkable,
   checkHint,
+  suggestions,
 }: Props) {
   function updateText(id: string, text: string) {
     onChange(items.map((item) => (item.id === id ? { ...item, text } : item)));
@@ -38,6 +40,14 @@ export function NoteEditScreen({
   function removeRow(id: string) {
     onChange(items.filter((item) => item.id !== id));
   }
+
+  function addSuggestion(text: string) {
+    onChange([...items, { id: createId(), text }]);
+  }
+
+  const remainingSuggestions = suggestions?.filter(
+    (s) => !items.some((item) => item.text.trim() === s)
+  );
 
   return (
     <div className="task-input-form">
@@ -86,6 +96,24 @@ export function NoteEditScreen({
       <button type="button" className="add-btn" onClick={addRow}>
         ＋ 課題を追加
       </button>
+
+      {remainingSuggestions && remainingSuggestions.length > 0 && (
+        <div className="suggestion-list">
+          <p className="hint">課題例(タップで追加)</p>
+          <div className="suggestion-chips">
+            {remainingSuggestions.map((text) => (
+              <button
+                type="button"
+                key={text}
+                className="suggestion-chip"
+                onClick={() => addSuggestion(text)}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
