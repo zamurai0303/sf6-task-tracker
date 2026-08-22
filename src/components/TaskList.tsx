@@ -1,9 +1,11 @@
+import type { User } from '@supabase/supabase-js';
 import type { DailyRecord } from '../types';
 import type { Theme } from '../storage';
 import { TaskCard } from './TaskCard';
 import { ToggleSwitch } from './ToggleSwitch';
 import { CharacterSearchGrid } from './CharacterSearchGrid';
 import { ThemeToggle } from './ThemeToggle';
+import { AccountButton } from './AccountButton';
 
 interface Props {
   record: DailyRecord;
@@ -15,6 +17,7 @@ interface Props {
   onSelectCharacterStats: (name: string) => void;
   theme: Theme;
   onToggleTheme: () => void;
+  user: User | null;
 }
 
 export function TaskList({
@@ -27,6 +30,7 @@ export function TaskList({
   onSelectCharacterStats,
   theme,
   onToggleTheme,
+  user,
 }: Props) {
   const totalSuccess = record.tasks.reduce(
     (sum, task) => sum + (record.counts[task.id]?.success ?? 0),
@@ -39,6 +43,7 @@ export function TaskList({
         <div className="task-list-title-row">
           <h1>今日の課題</h1>
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          <AccountButton user={user} />
         </div>
         <button type="button" className="edit-link" onClick={onEditTasks}>
           課題を編集

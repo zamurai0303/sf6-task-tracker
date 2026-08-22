@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 import type { DailyRecord, NoteItem, NotesData, ResultType, Task } from './types';
 import {
   getTodayDate,
@@ -10,9 +11,19 @@ import {
   saveDailyRecord,
   saveNotes,
   saveTheme,
+  type Theme,
 } from './storage';
 import { COMMON_TASK_SUGGESTIONS, MAX_TASKS } from './constants';
 import { ROUND_LABELS } from './roundLabels';
+import { supabase } from './supabase';
+import {
+  pullDailyRecord,
+  pullNotes,
+  pullSettings,
+  pushDailyRecord,
+  pushNotes,
+  pushSettings,
+} from './cloudSync';
 import { TaskInputForm } from './components/TaskInputForm';
 import { TaskList } from './components/TaskList';
 import { SwipeScreen } from './components/SwipeScreen';
@@ -64,6 +75,67 @@ function App() {
   const [reviewedRounds, setReviewedRounds] = useState<string[]>([]);
   const [selectedRounds, setSelectedRounds] = useState<Set<string>>(new Set());
   const [theme, setTheme] = useState(() => loadTheme());
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const [cloudRecord, cloudNotes, cloudSettings] = await Promise.all([
+        pullDailyRecord(user.id, today),
+        pullNotes(user.id),
+        pullSettings(user.id),
+      ]);
+
+      if (cloudRecord) {
+        saveDailyRecord(cloudRecord);
+        setRecord(cloudRecord);
+      } else if (record) {
+        pushDailyRecord(user.id, record);
+      }
+
+      if (cloudNotes) {
+        saveNotes(cloudNotes);
+        setNotes(cloudNotes);
+      } else {
+        pushNotes(user.id, notes);
+      }
+
+      if (cloudSettings) {
+        saveCharacterMode(cloudSettings.characterMode);
+        saveTheme(cloudSettings.theme);
+        setCharacterModeOn(cloudSettings.characterMode);
+        setTheme(cloudSettings.theme);
+      } else {
+        pushSettings(user.id, { characterMode: characterModeOn, theme });
+      }
+    })();
+    // Only re-run when the signed-in user changes, not on every local edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  function persistRecord(next: DailyRecord) {
+    saveDailyRecord(next);
+    if (user) pushDailyRecord(user.id, next);
+  }
+
+  function persistNotes(next: NotesData) {
+    saveNotes(next);
+    if (user) pushNotes(user.id, next);
+  }
+
+  function persistSettings(nextCharacterMode: boolean, nextTheme: Theme) {
+    saveCharacterMode(nextCharacterMode);
+    saveTheme(nextTheme);
+    if (user) pushSettings(user.id, { characterMode: nextCharacterMode, theme: nextTheme });
+  }
 
   function toggleRound(label: string) {
     setSelectedRounds((prev) => {
@@ -93,14 +165,14 @@ function App() {
   function handleToggleTheme() {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
-      saveTheme(next);
+      persistSettings(characterModeOn, next);
       return next;
     });
   }
 
   function handleTasksSubmit(tasks: Task[]) {
     const next = buildRecord(today, tasks, record);
-    saveDailyRecord(next);
+    persistRecord(next);
     setRecord(next);
 
     setNotes((prev) => {
@@ -110,7 +182,7 @@ function App() {
         .map((t) => ({ id: crypto.randomUUID(), text: t.text }));
       if (newItems.length === 0) return prev;
       const merged = { ...prev, common: [...prev.common, ...newItems] };
-      saveNotes(merged);
+      persistNotes(merged);
       return merged;
     });
 
@@ -130,7 +202,7 @@ function App() {
           },
         },
       };
-      saveDailyRecord(next);
+      persistRecord(next);
       return next;
     });
     setSwipeHistory((prev) => [...prev, { kind: 'daily', taskId, result }]);
@@ -151,7 +223,7 @@ function App() {
           },
         },
       };
-      saveDailyRecord(next);
+      persistRecord(next);
       return next;
     });
     setSwipeHistory((prev) => [...prev, { kind: 'character', characterName, itemId, result }]);
@@ -192,7 +264,7 @@ function App() {
             },
           },
         };
-        saveDailyRecord(next);
+        persistRecord(next);
         return next;
       });
       const idx = record.tasks.findIndex((t) => t.id === last.taskId);
@@ -215,7 +287,7 @@ function App() {
             },
           },
         };
-        saveDailyRecord(next);
+        persistRecord(next);
         return next;
       });
       const items = (notes.characterItems[last.characterName] ?? []).filter((i) => i.checked);
@@ -234,7 +306,7 @@ function App() {
         key === 'common'
           ? { ...prev, common: items }
           : { ...prev, characterItems: { ...prev.characterItems, [key]: items } };
-      saveNotes(next);
+      persistNotes(next);
       return next;
     });
   }
@@ -271,7 +343,7 @@ function App() {
           counts: { ...prev.counts, [newTask.id]: { success: 0, fail: 0, none: 0 } },
         };
       }
-      saveDailyRecord(next);
+      persistRecord(next);
       return next;
     });
   }
@@ -292,14 +364,14 @@ function App() {
         ...prev,
         characterItems: { ...prev.characterItems, [characterName]: nextItems },
       };
-      saveNotes(next);
+      persistNotes(next);
       return next;
     });
   }
 
   function handleToggleCharacterMode(on: boolean) {
     setCharacterModeOn(on);
-    saveCharacterMode(on);
+    persistSettings(on, theme);
   }
 
   function handleStartRecord() {
@@ -501,6 +573,7 @@ function App() {
         }}
         theme={theme}
         onToggleTheme={handleToggleTheme}
+        user={user}
       />
       <BottomNav active="home" onSelect={setScreen} onRecord={handleStartRecord} />
     </div>
